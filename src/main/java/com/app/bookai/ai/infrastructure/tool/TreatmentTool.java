@@ -19,6 +19,7 @@ public class TreatmentTool {
     private final GetAllTreatmentUseCase getAllTreatmentUseCase;
     private final CreateTreatmentUseCase createTreatmentUseCase;
     private final UpdatePriceTreatmentUseCase updatePriceTreatmentUseCase;
+    private final UpdateActiveUseCase updateActiveUseCase;
     private final GetTreatmentByNameUseCase getTreatmentByNameUseCase;
     private final DeleteTreatmentByNameUseCase deleteTreatmentByNameUseCase;
     private final TreatmentToolMapper treatmentToolMapper;
@@ -92,5 +93,11 @@ public class TreatmentTool {
         deleteTreatmentByNameUseCase.deleteTreatmentByName(name);
     }
 
-
+    @Tool(description = "Dar de baja a un tratamiento ")
+    public void updateActive(
+            @ToolParam(description = "Nombre del tratamiento")
+            String name
+    ){
+        updateActiveUseCase.updateActiveUseCase(name);
+    }
 }
