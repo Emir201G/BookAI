@@ -59,4 +59,14 @@ public class CustomerPersistenceAdapter implements CustomerRepository {
         jpaCustomerRepository
                 .delete(customerEntity);
     }
+
+    @Override
+    public Customer findById(Long id) {
+
+        CustomerEntity entity =  jpaCustomerRepository
+                .findById(id)
+                .orElseThrow();
+
+        return customerPersistenceMapper.toDomain(entity);
+    }
 }

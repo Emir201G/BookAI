@@ -6,6 +6,7 @@ import com.app.bookai.customer.domain.port.in.UpdateNameCustomerUseCase;
 import com.app.bookai.customer.domain.port.out.CustomerRepository;
 import com.app.bookai.shared.exception.NotFoundByPhoneNumber;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,6 +16,7 @@ public class UpdateNameCustomerService implements UpdateNameCustomerUseCase {
 
     private final CustomerRepository customerRepository;
 
+//    @PreAuthorize("hasRole('CUSTOMER')")
     @Transactional
     @Override
     public Customer updateCustomer(UpdateNameRequestDTO requestDTO) {

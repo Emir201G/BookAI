@@ -7,15 +7,15 @@ import com.app.bookai.appointment.domain.model.AppointmentTreatment;
 import com.app.bookai.appointment.domain.port.in.CheckAvailabilityUseCase;
 import com.app.bookai.appointment.domain.port.in.CreateWithoutBarberUseCase;
 import com.app.bookai.appointment.domain.port.out.AppointmentRepository;
-import com.app.bookai.barber.domain.model.Barber;
-import com.app.bookai.barber.domain.port.out.BarberRepository;
+import com.app.bookai.staff.domain.model.Staff;
+import com.app.bookai.staff.domain.port.out.StaffRepository;
 import com.app.bookai.customer.domain.model.Customer;
 import com.app.bookai.customer.domain.port.out.CustomerRepository;
-import com.app.bookai.shared.exception.NotFoundByPhoneNumber;
 import com.app.bookai.treatment.domain.exception.NotFoundByNameTreatmentException;
 import com.app.bookai.treatment.domain.model.Treatment;
 import com.app.bookai.treatment.domain.port.out.TreatmentRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -28,11 +28,12 @@ import java.util.Optional;
 public class CreateWithoutBarberService implements CreateWithoutBarberUseCase {
 
     private final CustomerRepository customerRepository;
-    private final BarberRepository barberRepository;
+    private final StaffRepository staffRepository;
     private final TreatmentRepository treatmentRepository;
     private final AppointmentRepository appointmentRepository;
     private final CheckAvailabilityUseCase checkAvailabilityUseCase;
 
+    @PreAuthorize("hasRole('CUSTOMER')")
     @Override
     public Appointment create(CreateAppointmentDTO createAppointmentDTO,
             String customerPhone
@@ -69,10 +70,10 @@ public class CreateWithoutBarberService implements CreateWithoutBarberUseCase {
                 .startTime()
                 .plusMinutes(totalDuration);
 
-        Barber availableBarber = barberRepository
+        Staff availableStaff = staffRepository
                 .getAll()
                 .stream()
-                .filter(Barber::getIsActive)
+                .filter(Staff::getIsActive)
                 .filter(barber ->
                         checkAvailabilityUseCase.
                                 isAvailable(
@@ -91,7 +92,7 @@ public class CreateWithoutBarberService implements CreateWithoutBarberUseCase {
 
 
         Appointment appointment = Appointment.builder()
-                .barberId(availableBarber.getId())
+                .barberId(availableStaff.getId())
                 .customerId(customer.get().getId())
                 .date(createAppointmentDTO.date())
                 .startTime(createAppointmentDTO.startTime())

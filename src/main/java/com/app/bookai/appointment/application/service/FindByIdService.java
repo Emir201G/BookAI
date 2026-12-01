@@ -6,8 +6,6 @@ import com.app.bookai.appointment.domain.port.out.AppointmentRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.io.Serializable;
-
 @Service
 @RequiredArgsConstructor
 public class FindByIdService implements FindByIdUseCase {

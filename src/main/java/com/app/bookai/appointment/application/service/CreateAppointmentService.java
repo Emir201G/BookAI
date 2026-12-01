@@ -7,12 +7,11 @@ import com.app.bookai.appointment.domain.model.AppointmentTreatment;
 import com.app.bookai.appointment.domain.port.in.CheckAvailabilityUseCase;
 import com.app.bookai.appointment.domain.port.in.CreateAppointmentUseCase;
 import com.app.bookai.appointment.domain.port.out.AppointmentRepository;
-import com.app.bookai.barber.domain.exception.NotFoundByNameException;
-import com.app.bookai.barber.domain.model.Barber;
-import com.app.bookai.barber.domain.port.out.BarberRepository;
+import com.app.bookai.staff.domain.exception.NotFoundByNameException;
+import com.app.bookai.staff.domain.model.Staff;
+import com.app.bookai.staff.domain.port.out.StaffRepository;
 import com.app.bookai.customer.domain.model.Customer;
 import com.app.bookai.customer.domain.port.out.CustomerRepository;
-import com.app.bookai.shared.exception.NotFoundByPhoneNumber;
 import com.app.bookai.treatment.domain.exception.NotFoundByNameTreatmentException;
 import com.app.bookai.treatment.domain.model.Treatment;
 import com.app.bookai.treatment.domain.port.out.TreatmentRepository;
@@ -29,7 +28,7 @@ import java.util.Optional;
 public class CreateAppointmentService implements CreateAppointmentUseCase {
 
     private final AppointmentRepository appointmentRepository;
-    private final BarberRepository barberRepository;
+    private final StaffRepository staffRepository;
     private final TreatmentRepository treatmentRepository;
     private final CustomerRepository customerRepository;
     private final CheckAvailabilityUseCase checkAvailabilityUseCase;
@@ -44,7 +43,7 @@ public class CreateAppointmentService implements CreateAppointmentUseCase {
         Optional<Customer> customer = customerRepository
                 .findByPhoneNumber(customerPhone);
 
-        Barber barber = barberRepository
+        Staff staff = staffRepository
                 .findByName(barberName)
                 .orElseThrow(() ->
                         new NotFoundByNameException(barberName)
@@ -79,7 +78,7 @@ public class CreateAppointmentService implements CreateAppointmentUseCase {
                 .plusMinutes(totalDuration);
 
         boolean available = checkAvailabilityUseCase.isAvailable(
-                barber.getId(),
+                staff.getId(),
                 request.date(),
                 request.startTime(),
                 endTime
@@ -92,7 +91,7 @@ public class CreateAppointmentService implements CreateAppointmentUseCase {
         }
 
         Appointment appointment = Appointment.builder()
-                .barberId(barber.getId())
+                .barberId(staff.getId())
                 .customerId(customer.get().getId())
                 .date(request.date())
                 .startTime(request.startTime())

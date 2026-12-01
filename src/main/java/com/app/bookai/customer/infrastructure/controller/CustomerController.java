@@ -5,52 +5,61 @@ import com.app.bookai.customer.application.dto.CustomerResponseDTO;
 import com.app.bookai.customer.application.dto.UpdateNameRequestDTO;
 import com.app.bookai.customer.application.mapper.CustomerMapper;
 import com.app.bookai.customer.domain.model.Customer;
-import com.app.bookai.customer.domain.port.in.CreateCustomerUseCase;
-import com.app.bookai.customer.domain.port.in.DeleteCustomerUseCase;
-import com.app.bookai.customer.domain.port.in.GetAllCustomerUseCase;
-import com.app.bookai.customer.domain.port.in.UpdateNameCustomerUseCase;
+import com.app.bookai.customer.domain.port.in.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-
 @RestController
-@RequestMapping("api/v1/customers")
+@RequestMapping("/api/v1/customer")
 @RequiredArgsConstructor
 public class CustomerController {
 
     private final CreateCustomerUseCase createCustomerUseCase;
-    private final CustomerMapper customerMapper;
     private final GetAllCustomerUseCase getAllCustomerUseCase;
+    private final GetCustomerByPhoneNumberUseCase getCustomerByPhoneNumberUseCase;
     private final UpdateNameCustomerUseCase updateNameCustomerUseCase;
     private final DeleteCustomerUseCase deleteCustomerUseCase;
+    private final CustomerMapper customerMapper;
 
     @PostMapping("/create")
-    public ResponseEntity<CustomerResponseDTO> createCustomer(@RequestBody CreateCustomerRequestDTO requestDTO) {
+    public ResponseEntity<Customer> createCustomer(
+            @RequestBody CreateCustomerRequestDTO
+                    customerRequestDTO
+    ) {
+        Customer customer = customerMapper.toDomain(customerRequestDTO);
 
-        Customer customer = customerMapper.toDomain(requestDTO);
-        Customer saved = createCustomerUseCase.createCustomer(customer);
-
-        return ResponseEntity.ok(customerMapper.toResponse(saved));
+        return ResponseEntity.ok(createCustomerUseCase.createCustomer(customer));
     }
 
-    @GetMapping("/all")
-    public ResponseEntity<List<CustomerResponseDTO>> getAllCustomer() {
+    @GetMapping("/get-all")
+    public ResponseEntity<?> getAllCustomers() {
+        return ResponseEntity.ok(getAllCustomerUseCase.getAllCustomers());
+    }
 
-        List<Customer> customer = getAllCustomerUseCase.getAllCustomers();
-
-        return ResponseEntity.ok(customerMapper.toResponseList(customer));
+    @GetMapping("/get-customer/{phoneNumber}")
+    public ResponseEntity<Customer> getCustomerByPhoneNumber(
+            @PathVariable String phoneNumber
+    ) {
+        return ResponseEntity.ok(getCustomerByPhoneNumberUseCase
+                .getCustomerByPhoneNumber(phoneNumber));
     }
 
     @PostMapping("/update-name")
-    public ResponseEntity<CustomerResponseDTO> updateName(@RequestBody UpdateNameRequestDTO requestDTO) {
-        Customer customer = updateNameCustomerUseCase.updateCustomer(requestDTO);
-        return ResponseEntity.ok(customerMapper.toResponse(customer));
+    public ResponseEntity<Customer> updateNameCustomer(
+            @RequestBody UpdateNameRequestDTO requestDTO
+    ) {
+        return ResponseEntity.ok(
+                updateNameCustomerUseCase
+                        .updateCustomer(requestDTO)
+        );
     }
-    @DeleteMapping("delete/{phoneNumber}")
-    public ResponseEntity<?> deleteCustomer(@PathVariable String phoneNumber) {
+
+    @DeleteMapping("/delete/{phoneNumber}")
+    public ResponseEntity<?> deleteCustomer(
+            @PathVariable String phoneNumber
+    ){
         deleteCustomerUseCase.delete(phoneNumber);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.ok("Eliminado");
     }
 }

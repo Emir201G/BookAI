@@ -1,16 +1,17 @@
 package com.app.bookai.appointment.application.service;
 
-import com.app.bookai.barber.domain.model.WorkingHour;
+import com.app.bookai.staff.domain.model.WorkingHour;
 
 import java.time.DayOfWeek;
 import java.util.List;
 
 import com.app.bookai.appointment.domain.port.out.AppointmentRepository;
 import com.app.bookai.appointment.domain.port.in.CheckAvailabilityUseCase;
-import com.app.bookai.barber.domain.model.WorkingHourOverride;
-import com.app.bookai.barber.domain.port.out.DayOffRepository;
-import com.app.bookai.barber.domain.port.out.WorkingHourOverrideRepository;
-import com.app.bookai.barber.domain.port.out.WorkingHourRepository;
+import com.app.bookai.staff.domain.model.WorkingHourOverride;
+import com.app.bookai.staff.domain.port.out.DayOffRepository;
+import com.app.bookai.staff.domain.port.out.WorkingHourOverrideRepository;
+import com.app.bookai.staff.domain.port.out.WorkingHourRepository;
+import com.app.bookai.business.domain.port.out.BusinessClosureRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -22,6 +23,7 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class CheckAvailabilityService implements CheckAvailabilityUseCase {
 
+    private final BusinessClosureRepository businessClosureRepository;
     private final DayOffRepository dayOffRepository;
     private final WorkingHourRepository workingHourRepository;
     private final WorkingHourOverrideRepository workingHourOverrideRepository;
@@ -35,12 +37,17 @@ public class CheckAvailabilityService implements CheckAvailabilityUseCase {
             LocalTime endTime
     ) {
 
-        // 1. DAY OFF
+        // 1. Business Closure
+        if(businessClosureRepository.existsByDate(date)){
+            return false;
+        }
+
+        // 2. DAY OFF
         if (dayOffRepository.existsByBarberIdAndDate(barberId, date)) {
             return false;
         }
 
-        // 2. WORKING HOUR OVERRIDE
+        // 3. WORKING HOUR OVERRIDE
         Optional<WorkingHourOverride> override =
                 workingHourOverrideRepository
                         .findByBarberIdAndDate(barberId, date);
@@ -60,7 +67,7 @@ public class CheckAvailabilityService implements CheckAvailabilityUseCase {
 
         } else {
 
-            // 3. WORKING HOUR NORMAL
+            // 4. WORKING HOUR NORMAL
             DayOfWeek dayOfWeek = date.getDayOfWeek();
 
             List<WorkingHour> workingHours =
@@ -84,7 +91,7 @@ public class CheckAvailabilityService implements CheckAvailabilityUseCase {
             }
         }
 
-        // 4. APPOINTMENT
+        // 5. APPOINTMENT
         if (appointmentRepository.existsOverlappingAppointment(
                 barberId,
                 date,

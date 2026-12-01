@@ -39,17 +39,6 @@ public class AppointmentController {
         return ResponseEntity.ok(appointmentMapper.toResponseDTO(appointment));
     }
 
-    @PostMapping("/create/with-out-barber/{customerPhone}")
-    public ResponseEntity<AppointmentResponseDTO> createWithOutBarberAppointmentTreatment(
-            @RequestBody CreateAppointmentDTO createAppointmentDTO,
-            @PathVariable String customerPhone
-    ) {
-
-        Appointment appointment = createWithoutBarberUseCase.create(createAppointmentDTO, customerPhone);
-
-        return ResponseEntity.ok(appointmentMapper.toResponseDTO(appointment));
-    }
-
 
     @PostMapping("/cancel/{customerPhone}/{date}/{startTime}")
     public ResponseEntity<?> cancelAppointmentTreatment(

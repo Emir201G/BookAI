@@ -11,4 +11,5 @@ public interface CustomerRepository {
    Optional<Customer> findByPhoneNumber(String phoneNumber);
     boolean existsByPhoneNumber(String phoneNumber);
     void deleteCustomerByPhoneNumber(String phoneNumber);
+    Customer findById(Long id);
 }

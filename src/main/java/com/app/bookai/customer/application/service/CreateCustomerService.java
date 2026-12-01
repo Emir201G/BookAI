@@ -6,6 +6,7 @@ import com.app.bookai.customer.domain.port.out.CustomerRepository;
 import com.app.bookai.shared.enums.RoleType;
 import com.app.bookai.shared.exception.PhoneNumberAlreadyExistsException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,6 +18,7 @@ public class CreateCustomerService implements CreateCustomerUseCase {
 
     private final CustomerRepository customerRepository;
 
+//    @PreAuthorize("hasRole('CUSTOMER')")
     @Override
     @Transactional
     public Customer createCustomer(Customer customer) {

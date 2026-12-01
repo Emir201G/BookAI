@@ -1,6 +1,6 @@
 package com.app.bookai.shared.exception;
 
-import com.app.bookai.barber.domain.exception.*;
+import com.app.bookai.staff.domain.exception.*;
 import com.app.bookai.conversation.domain.exception.ConversationNotFoundException;
 import com.app.bookai.payment.domain.exception.PaymentGatewayException;
 import com.app.bookai.treatment.domain.exception.NameTreatmentAlreadyExistsException;

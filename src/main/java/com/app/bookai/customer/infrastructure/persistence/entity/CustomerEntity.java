@@ -22,8 +22,8 @@ public class CustomerEntity {
     private String phoneNumber;
     @Enumerated(EnumType.STRING)
     private RoleType role;
-    @Column(unique = true, name = "created_at")
+    @Column(unique = false, name = "created_at")
     private LocalDateTime createdAt;
-    @Column(unique = true, name = "update_at")
+    @Column(unique = false, name = "update_at")
     private LocalDateTime updatedAt;
 }

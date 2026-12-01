@@ -4,6 +4,7 @@ import com.app.bookai.appointment.domain.model.Appointment;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -25,4 +26,8 @@ public interface AppointmentRepository {
     List<Appointment> getAllAppointment();
 
     Optional<Appointment> findById(Long id);
+
+    List<Appointment> getAllAppointmentForTheDate(LocalDate date);
+
+    List<Appointment> getAppointmentsByBarberAndDate(Long barberId, LocalDate date);
 }

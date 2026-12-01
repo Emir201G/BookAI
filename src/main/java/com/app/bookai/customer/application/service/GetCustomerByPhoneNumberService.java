@@ -5,6 +5,7 @@ import com.app.bookai.customer.domain.port.in.GetCustomerByPhoneNumberUseCase;
 import com.app.bookai.customer.domain.port.out.CustomerRepository;
 import com.app.bookai.shared.exception.NotFoundByPhoneNumber;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -13,8 +14,9 @@ public class GetCustomerByPhoneNumberService implements
         GetCustomerByPhoneNumberUseCase {
 
     private final CustomerRepository customerRepository;
+//    @PreAuthorize("hasRole('OWNER')")
     @Override
-    public Customer getCustomerByName(String phoneNumber) {
+    public Customer getCustomerByPhoneNumber(String phoneNumber) {
 
         return customerRepository
                 .findByPhoneNumber(phoneNumber)

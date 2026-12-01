@@ -40,4 +40,5 @@ public class ConversationRepositoryAdapter implements ConversationRepository {
 
         return conversationMapper.toDomain(savedEntity);
     }
+
 }

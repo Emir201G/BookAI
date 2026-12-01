@@ -80,7 +80,7 @@ El código está organizado por funcionalidades, separando dominio, aplicación 
 com.app.bookai
 ├── ai
 ├── appointment
-├── barber
+├── staff
 ├── customer
 ├── payment
 ├── shared

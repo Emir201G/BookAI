@@ -1,42 +1,40 @@
 package com.app.bookai.ai.infrastructure.tool;
 
+import com.app.bookai.staff.domain.port.in.*;
 import com.app.bookai.ai.infrastructure.tool.dto.barber.*;
 import com.app.bookai.ai.infrastructure.tool.mapper.BarberToolMapper;
-import com.app.bookai.barber.domain.model.Barber;
-import com.app.bookai.barber.domain.model.DayOff;
-import com.app.bookai.barber.domain.model.WorkingHour;
-import com.app.bookai.barber.domain.model.WorkingHourOverride;
-import com.app.bookai.barber.domain.port.in.*;
+import com.app.bookai.staff.domain.model.Staff;
+import com.app.bookai.staff.domain.model.DayOff;
+import com.app.bookai.staff.domain.model.WorkingHour;
+import com.app.bookai.staff.domain.model.WorkingHourOverride;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Component;
-import org.springframework.web.bind.annotation.PathVariable;
 
-import javax.swing.*;
 import java.time.LocalDate;
 import java.util.List;
-
 
 
 @Component
 @RequiredArgsConstructor
 public class BarberTool {
 
-    private final CreateBarberUseCase createBarberUseCase;
+    private final CreateStaffUseCase createStaffUseCase;
     private final AddWorkingHourUseCase addWorkingHourUseCase;
     private final AddDayOffUseCase addDayOffUseCase;
     private final AddWorkingHourOverrideUseCase addWorkingHourOverrideUseCase;
-    private final GetAllBarbersUseCase getAllBarbersUseCase;
-    private final GetBarberByNameUseCase getBarberByNameUseCase;
-    private final GetWorkingHoursByBarberUseCase getWorkingHourOfBarberUseCase;
+    private final GetAllStaffUseCase getAllStaffUseCase;
+    private final GetStaffByNameUseCase getStaffByNameUseCase;
+    private final GetWorkingHoursByStaffUseCase getWorkingHourOfBarberUseCase;
     private final GetDayOffsByBarberUseCase getDayOffsByBarberUseCase;
-    private final GetWorkingHourOverridesByBarberUseCase getWorkingHourOverridesByBarberUseCase;
+    private final GetWorkingHourOverridesByStaffUseCase getWorkingHourOverridesByStaffUseCase;
     private final UpdateNameUseCase updateNameUseCase;
     private final UpdateWorkingHourUseCase updateWorkingHourUseCase;
     private final UpdateDayOffUseCase updateDayOffUseCase;
     private final UpdateWorkingHourOverrideUseCase updateWorkingHourOverrideUseCase;
-    private final DeleteBarberUseCase deleteBarberUseCase;
+    private final DeleteStaffUseCase deleteStaffUseCase;
     private final BarberToolMapper barberToolMapper;
 
 
@@ -46,6 +44,7 @@ public class BarberTool {
             El nombre y el número de teléfono son obligatorios.
             No utilices esta herramienta para modificar un barbero existente.
             """)
+    @PreAuthorize("hasRole('OWNER')")
     public BarberToolResponse createBarber(
             @ToolParam(description = """
                     Datos del nuevo barbero.
@@ -53,14 +52,14 @@ public class BarberTool {
                     """)
             BarberToolRequest barberRequest
     ) {
-        Barber barber = barberToolMapper
+        Staff staff = barberToolMapper
                 .toDomainBarber(barberRequest);
 
-        Barber createdBarber = createBarberUseCase
-                .createBarber(barber);
+        Staff createdStaff = createStaffUseCase
+                .createStaff(staff);
 
         return barberToolMapper
-                .toBarberToolResponse(createdBarber);
+                .toBarberToolResponse(createdStaff);
     }
 
 
@@ -70,6 +69,7 @@ public class BarberTool {
             de trabajo sin reemplazar los horarios semanales que el barbero ya tiene configurados.
             El horario corresponde a un día de la semana y una hora de inicio y finalización.
             """)
+    @PreAuthorize("hasRole('OWNER')")
     public BarberToolResponse addWorkingHour(
             @ToolParam(description = """
                     Nombre exacto del barbero al que se le agregará el horario.
@@ -86,14 +86,14 @@ public class BarberTool {
         WorkingHour workingHour = barberToolMapper
                 .toDomainWorkingHour(createWorkingHourRequest);
 
-        Barber updateBarber = addWorkingHourUseCase
+        Staff updateStaff = addWorkingHourUseCase
                 .addWorkingHour(
                         name,
                         workingHour
                 );
 
         return barberToolMapper
-                .toBarberToolResponse(updateBarber);
+                .toBarberToolResponse(updateStaff);
     }
 
 
@@ -102,6 +102,7 @@ public class BarberTool {
             Utiliza esta herramienta cuando el usuario indique que un barbero no trabajará
             en una fecha específica.
             """)
+    @PreAuthorize("hasRole('OWNER')")
     public BarberToolResponse addDayOff(
             @ToolParam(description = """
                     Nombre exacto del barbero al que se le asignará el día libre.
@@ -117,14 +118,14 @@ public class BarberTool {
         DayOff dayOff = barberToolMapper
                 .toDomainDayOff(createDayOff);
 
-        Barber barber = addDayOffUseCase
+        Staff staff = addDayOffUseCase
                 .addDayOff(
                         name,
                         dayOff
                 );
 
         return barberToolMapper
-                .toBarberToolResponse(barber);
+                .toBarberToolResponse(staff);
     }
 
 
@@ -132,6 +133,7 @@ public class BarberTool {
             Registra una excepción al horario semanal habitual de un barbero para una fecha específica.
             Utiliza esta herramienta cuando el horario de un día concreto sea diferente al horario semanal normal.
             """)
+    @PreAuthorize("hasRole('OWNER')")
     public BarberToolResponse addWorkingHourOverride(
             @ToolParam(description = """
                     Nombre exacto del barbero al que se aplicará la excepción de horario.
@@ -149,14 +151,14 @@ public class BarberTool {
                         workingHourOverrideRequest
                 );
 
-        Barber barber = addWorkingHourOverrideUseCase
+        Staff staff = addWorkingHourOverrideUseCase
                 .addWorkingHourOverride(
                         name,
                         override
                 );
 
         return barberToolMapper
-                .toBarberToolResponse(barber);
+                .toBarberToolResponse(staff);
     }
 
 
@@ -165,12 +167,13 @@ public class BarberTool {
             Utiliza esta herramienta cuando el usuario solicite consultar, listar o conocer
             todos los barberos disponibles.
             """)
+    @PreAuthorize("hasRole('OWNER')")
     public List<BarberToolResponse> getAllBarbers() {
-        List<Barber> barbers = getAllBarbersUseCase
+        List<Staff> staff = getAllStaffUseCase
                 .getAllBarbers();
 
         return barberToolMapper
-                .toBarberToolResponses(barbers);
+                .toBarberToolResponses(staff);
     }
 
 
@@ -180,6 +183,7 @@ public class BarberTool {
             habituales en los que trabaja un barbero.
             No devuelve días libres ni excepciones de fechas específicas.
             """)
+    @PreAuthorize("hasRole('OWNER')")
     public List<WorkingHoursToolResponse> getWorkingHourOfBarber(
             @ToolParam(description = """
                     Nombre exacto del barbero cuyos horarios semanales se desean consultar.
@@ -199,6 +203,7 @@ public class BarberTool {
             Utiliza esta herramienta cuando el usuario quiera consultar las fechas
             en las que el barbero no trabajará.
             """)
+    @PreAuthorize("hasRole('OWNER')")
     public List<DayOffToolResponse> getDayOffTheBarber(
             @ToolParam(description = """
                     Nombre exacto del barbero cuyos días libres se desean consultar.
@@ -218,6 +223,7 @@ public class BarberTool {
             Utiliza esta herramienta cuando el usuario quiera consultar cambios de horario
             aplicados a fechas específicas.
             """)
+    @PreAuthorize("hasRole('OWNER')")
     public List<WorkingHourOverrideToolResponse> getWorkingHourOverrideUseCase(
             @ToolParam(description = """
                     Nombre exacto del barbero cuyas excepciones de horario se desean consultar.
@@ -225,7 +231,7 @@ public class BarberTool {
             String name
     ) {
         List<WorkingHourOverride> workingHourOverrides =
-                getWorkingHourOverridesByBarberUseCase
+                getWorkingHourOverridesByStaffUseCase
                         .getWorkingHourOverridesByBarber(name);
 
         return barberToolMapper
@@ -238,6 +244,7 @@ public class BarberTool {
             Utiliza esta herramienta únicamente cuando el usuario solicite cambiar
             o corregir el nombre de un barbero.
             """)
+    @PreAuthorize("hasRole('OWNER')")
     public BarberToolResponse updateBarberName(
             @ToolParam(description = """
                     Nombre actual y exacto del barbero que se desea modificar.
@@ -249,31 +256,32 @@ public class BarberTool {
                     """)
             String newName
     ) {
-        Barber barber = updateNameUseCase
+        Staff staff = updateNameUseCase
                 .updateName(name, newName);
 
         return barberToolMapper
-                .toBarberToolResponse(barber);
+                .toBarberToolResponse(staff);
     }
 
 
-    @Tool(description = """
-            Elimina un barbero existente de BookAi.
-            Utiliza esta herramienta únicamente cuando el usuario solicite explícitamente
-            eliminar o borrar un barbero.
-            No utilices esta herramienta para modificar sus horarios.
-            """)
-    public void deleteBarber(
-            @ToolParam(description = """
-                    Nombre exacto del barbero que se desea eliminar.
-                    """)
-            String name
-    ) {
-        Barber barber = getBarberByNameUseCase
-                .getBarberByName(name);
-
-        deleteBarberUseCase.delete(barber);
-    }
+//    @Tool(description = """
+//            Elimina un barbero existente de BookAi.
+//            Utiliza esta herramienta únicamente cuando el usuario solicite explícitamente
+//            eliminar o borrar un barbero.
+//            No utilices esta herramienta para modificar sus horarios.
+//            """)
+//    @PreAuthorize("hasRole('OWNER')")
+//    public void deleteBarber(
+//            @ToolParam(description = """
+//                    Nombre exacto del barbero que se desea eliminar.
+//                    """)
+//            String name
+//    ) {
+//        Staff staff = getStaffByNameUseCase
+//                .getBarberByName(name);
+//
+//        deleteStaffUseCase.delete(staff);
+//    }
 
 
     @Tool(description = """
@@ -288,6 +296,7 @@ public class BarberTool {
             Puede contener varios horarios para un mismo día cuando el barbero tenga
             diferentes franjas horarias durante ese día.
             """)
+    @PreAuthorize("hasRole('OWNER')")
     public List<WorkingHoursToolResponse> updateWorkingHours(
             @ToolParam(description = """
                     Nombre exacto del barbero cuyos horarios semanales se desean actualizar.
@@ -325,6 +334,7 @@ public class BarberTool {
             Utiliza esta herramienta cuando el usuario quiera modificar los datos
             de un día libre que ya está registrado.
             """)
+    @PreAuthorize("hasRole('OWNER')")
     public DayOffToolResponse updateDayOffs(
             @ToolParam(description = """
                     Nombre exacto del barbero cuyo día libre se desea modificar.
@@ -361,6 +371,7 @@ public class BarberTool {
             Utiliza esta herramienta cuando el usuario quiera modificar un cambio de horario
             que ya está registrado para una fecha determinada.
             """)
+    @PreAuthorize("hasRole('OWNER')")
     public WorkingHourOverrideToolResponse updateWorkingHourOverride(
             @ToolParam(description = """
                     Nombre exacto del barbero cuya excepción de horario se desea modificar.

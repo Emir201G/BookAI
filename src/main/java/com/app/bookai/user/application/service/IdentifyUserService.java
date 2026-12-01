@@ -1,7 +1,7 @@
+
 package com.app.bookai.user.application.service;
 
-import com.app.bookai.barber.domain.port.out.BarberRepository;
-import com.app.bookai.customer.domain.model.Customer;
+import com.app.bookai.staff.domain.port.out.StaffRepository;
 import com.app.bookai.customer.domain.port.out.CustomerRepository;
 import com.app.bookai.shared.enums.RoleType;
 import com.app.bookai.user.domain.model.UserIdentity;
@@ -10,13 +10,11 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
-
 @Service
 @RequiredArgsConstructor
 public class IdentifyUserService implements IdentifyUserUseCase {
 
-    private final BarberRepository barberRepository;
+    private final StaffRepository staffRepository;
     private final CustomerRepository customerRepository;
 
     @Value("${bookai.owner.phone-number}")
@@ -33,36 +31,23 @@ public class IdentifyUserService implements IdentifyUserUseCase {
             );
         }
 
-        return barberRepository
-                .findByPhoneNumber(phoneNumber)
+        return staffRepository.findByPhoneNumber(phoneNumber)
                 .map(barber -> new UserIdentity(
                         barber.getId(),
                         barber.getPhoneNumber(),
                         RoleType.WORKER
                 ))
-                .orElseGet(() -> {
-
-                    Customer customer = customerRepository
-                            .findByPhoneNumber(phoneNumber)
-                            .orElseGet(() -> {
-
-                                Customer newCustomer = new Customer(
-                                        null,
-                                        null,
-                                        phoneNumber,
-                                        RoleType.CUSTOMER,
-                                        LocalDateTime.now(),
-                                        null
-                                );
-
-                                return customerRepository.save(newCustomer);
-                            });
-
-                    return new UserIdentity(
-                            customer.getId(),
-                            customer.getPhoneNumber(),
-                            RoleType.CUSTOMER
-                    );
-                });
+                .orElseGet(() -> customerRepository
+                        .findByPhoneNumber(phoneNumber)
+                        .map(customer -> new UserIdentity(
+                                customer.getId(),
+                                customer.getPhoneNumber(),
+                                RoleType.CUSTOMER
+                        ))
+                        .orElseGet(() -> new UserIdentity(
+                                null,
+                                phoneNumber,
+                                RoleType.CUSTOMER
+                        )));
     }
 }

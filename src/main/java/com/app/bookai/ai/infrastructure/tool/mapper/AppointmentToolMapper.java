@@ -16,7 +16,7 @@ public interface AppointmentToolMapper {
     Appointment toAppointment(AppointmentToolRequest appointmentToolRequest);
     AppointmentToolResponse toAppointmentToolResponse(Appointment appointment);
     CreateAppointmentDTO toCreateAppointmentDTO(AppointmentToolRequest appointmentToolRequest);
-
+    List<AppointmentToolResponse> toAppointmentToolResponseList(List<Appointment> appointments);
     default List<AppointmentTreatment> mapTreatments(List<String> treatmentNames) {
         if (treatmentNames == null) {
             return null;

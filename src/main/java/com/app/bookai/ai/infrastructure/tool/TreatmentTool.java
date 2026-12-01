@@ -7,6 +7,7 @@ import com.app.bookai.treatment.domain.port.in.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
@@ -25,6 +26,7 @@ public class TreatmentTool {
     private final TreatmentToolMapper treatmentToolMapper;
 
     @Tool(description = "Obtiene la lista de tratamientos disponibles en BookAi")
+    @PreAuthorize("hasAnyRole('OWNER','CUSTOMER','WORKER')")
     public List<TreatmentToolResponse> getAllTreatments() {
 
         List<Treatment> treatments =
@@ -34,6 +36,7 @@ public class TreatmentTool {
 
 
     @Tool(description = "Crea un nuevo tratamiento en BookAi.")
+    @PreAuthorize("hasRole('OWNER')")
     public TreatmentToolResponse createTreatment(
 
             @ToolParam(description = "Nombre del tratamiento")
@@ -59,6 +62,7 @@ public class TreatmentTool {
 
 
     @Tool(description = "Actulizar precio del tratamiento en BookAi.")
+    @PreAuthorize("hasRole('OWNER')")
     public TreatmentToolResponse updatePriceTreatment(
             @ToolParam(description = "Nombre del tratamiento")
             String name,
@@ -74,6 +78,7 @@ public class TreatmentTool {
 
 
     @Tool(description = "Buscar el tratamiento  por el nombre")
+    @PreAuthorize("hasAnyRole('OWNER','CUSTOMER','WORKER')")
     public TreatmentToolResponse getTreatmentByName(
             @ToolParam(description = "Nombre del tratamiento")
             String name
@@ -86,6 +91,7 @@ public class TreatmentTool {
 
 
     @Tool(description = "Eliminar tratamiento por el nombre")
+    @PreAuthorize("hasRole('OWNER')")
     public void deleteTreatmentByName(
             @ToolParam(description = "Nombre del tratamiento")
             String name
@@ -94,6 +100,7 @@ public class TreatmentTool {
     }
 
     @Tool(description = "Dar de baja a un tratamiento ")
+    @PreAuthorize("hasRole('OWNER')")
     public void updateActive(
             @ToolParam(description = "Nombre del tratamiento")
             String name

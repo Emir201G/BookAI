@@ -1,6 +1,5 @@
 package com.app.bookai.appointment.infrastructure.persistence.adapter;
 
-import com.app.bookai.appointment.domain.enums.AppointmentStatus;
 import com.app.bookai.appointment.domain.model.Appointment;
 import com.app.bookai.appointment.domain.port.out.AppointmentRepository;
 import com.app.bookai.appointment.infrastructure.persistence.entity.AppointmentEntity;
@@ -70,6 +69,25 @@ public class AppointmentPersistenceAdapter implements AppointmentRepository {
         AppointmentEntity entity = jpaAppointmentRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Appointment not found"));
         return Optional.of(appointmentPersistenceMapper.toDomain(entity));
+    }
+
+    @Override
+    public List<Appointment> getAllAppointmentForTheDate(LocalDate date) {
+        List<AppointmentEntity> entities = jpaAppointmentRepository
+                .findByDate(date);
+
+        return appointmentPersistenceMapper.toDomainList(entities);
+    }
+
+    @Override
+    public List<Appointment> getAppointmentsByBarberAndDate(Long barberId, LocalDate date) {
+        List<AppointmentEntity> entities = jpaAppointmentRepository
+                .findByBarberIdAndDate(
+                        barberId,
+                        date
+                );
+
+        return appointmentPersistenceMapper.toDomainList(entities);
     }
 
 }
